@@ -5,7 +5,7 @@
 
 import { useState, useMemo, useEffect, useRef, type MouseEvent as ReactMouseEvent } from 'react';
 import { calculateZScore, getClosestLms, zToPercentile, calculateValueAtZ, formatAgeString, DAYS_PER_MONTH, DAYS_PER_YEAR } from './utils/growthMath';
-import { Stethoscope, Sun, Moon } from 'lucide-react';
+import { Stethoscope, Sun, Moon, Download } from 'lucide-react';
 import { GrowthChart } from './components/GrowthChart';
 import PrintCharts from './components/PrintCharts';
 import { chartSourceFor, rangeOptionsFor, defaultRangeFor, type ChartMetric } from './utils/chartSource';
@@ -704,15 +704,8 @@ export default function App() {
             <h1 className="text-xl font-bold tracking-tight text-slate-900 leading-tight dark:text-slate-100">
               Paediatric Growth Charts
             </h1>
-            <p className="text-xs text-slate-500 mt-1 dark:text-slate-300">CitrusSquid v1.7.3</p>
+            <p className="text-xs text-slate-500 mt-1 dark:text-slate-300">CitrusSquid v1.7.4</p>
           </div>
-          <button 
-            onClick={() => setIsDarkMode(!isDarkMode)} 
-            tabIndex={-1}
-            className="p-2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
-          >
-            {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
         </div>
 
         <div className="p-6 pt-0 space-y-5 overflow-visible mt-2">
@@ -1124,17 +1117,46 @@ export default function App() {
       {/* Main Chart Area Right Panel */}
       <main className="flex-1 flex flex-col bg-white dark:bg-slate-900 p-6 md:p-8 xl:p-10" id="pdf-export-area">
         <div className="flex flex-col gap-4 mb-4 border-b border-slate-100 dark:border-slate-800 pb-3">
-          <div className="flex gap-6 print:hidden">
-             {['Weight', 'Height', 'BMI', 'HC'].map(tab => (
-                 <button 
-                     key={tab}
-                      onClick={() => setActiveTab(tab)}
-                     className={`pb-3 sm:pb-0 text-sm font-medium transition-all relative ${activeTab === tab ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100'}`}
-                 >
-                     {tab}
-                     {activeTab === tab && <div className="absolute bottom-[0px] sm:bottom-[-13px] left-0 right-0 h-0.5 bg-blue-600 dark:bg-blue-400" />}
-                 </button>
-             ))}
+          <div className="flex items-center justify-between gap-4 print:hidden">
+            <div className="flex gap-6">
+              {['Weight', 'Height', 'BMI', 'HC'].map(tab => (
+                  <button 
+                      key={tab}
+                       onClick={() => setActiveTab(tab)}
+                      className={`pb-3 sm:pb-0 text-sm font-medium transition-all relative ${activeTab === tab ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100'}`}
+                  >
+                      {tab}
+                      {activeTab === tab && <div className="absolute bottom-[0px] sm:bottom-[-13px] left-0 right-0 h-0.5 bg-blue-600 dark:bg-blue-400" />}
+                  </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => {
+                  const a = document.createElement('a');
+                  a.href = window.location.href;
+                  a.download = 'Paediatric-Growth-Charts.html';
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                }}
+                tabIndex={-1}
+                title="Install App"
+                aria-label="Install App"
+                className="p-2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+              >
+                <Download size={18} />
+              </button>
+              <button
+                onClick={() => setIsDarkMode(!isDarkMode)}
+                tabIndex={-1}
+                title={isDarkMode ? 'Light mode' : 'Dark mode'}
+                aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+                className="p-2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+              >
+                {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+            </div>
           </div>
           
           <div className="flex items-center justify-between gap-4 print:hidden">

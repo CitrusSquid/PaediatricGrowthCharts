@@ -508,7 +508,7 @@ function GrowthChartImpl({
 
             {patientPoints && patientPoints.length > 0 && (
               <Line 
-                type="monotone" 
+                type="linear" 
                 dataKey="patientValue" 
                 name="PATIENT"
                 legendType="none"
