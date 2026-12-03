@@ -4,7 +4,8 @@
 
 ### Changed
 - Moved the dark/light mode toggle button to the top-right of the main chart pane and added
-  an **Install App** download button next to it to save the standalone single-file app.
+  an **Install App** button next to it to install the app as a Progressive Web App (PWA)
+  with offline service worker caching (`manifest.webmanifest`, `sw.js`, and 192/512px icons).
 - Patient measurement points on growth charts are now connected with straight (`linear`)
   segments rather than curved (`monotone`) splines.
 - Version bumped to 1.7.4 in the app and `package.json`.

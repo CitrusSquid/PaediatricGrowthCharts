@@ -202,6 +202,11 @@ function makeMeasurement(id: string): Measurement {
 // so that the on-screen charts and the printed charts share exactly the same rules.
 type MetricTab = ChartMetric;
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 export default function App() {
   const [sex, setSex] = useState<'male' | 'female' | null>(null);
   const [ageInputMode, setAgeInputMode] = useState<'dob' | 'direct'>('dob');
@@ -215,6 +220,14 @@ export default function App() {
 
   const [gestationalAgeStr, setGestationalAgeStr] = useState<string>('40');
   const [isDarkMode, setIsDarkMode] = useState<boolean>(true);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isInstalled, setIsInstalled] = useState<boolean>(
+    () => typeof window !== 'undefined' && (
+      window.matchMedia?.('(display-mode: standalone)').matches ||
+      (navigator as unknown as { standalone?: boolean }).standalone === true
+    )
+  );
+  const [showInstallHelp, setShowInstallHelp] = useState<boolean>(false);
   const [importInput, setImportInput] = useState<string>('');
   const [importStatus, setImportStatus] = useState<'success' | 'error' | null>(null);
   const [copiedString, setCopiedString] = useState<boolean>(false);
@@ -230,6 +243,37 @@ export default function App() {
       document.documentElement.classList.remove('dark');
     }
   }, [isDarkMode]);
+
+  // Capture the browser's PWA install prompt when available.
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onInstalled = () => {
+      setInstallPrompt(null);
+      setIsInstalled(true);
+      setShowInstallHelp(false);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (installPrompt) {
+      await installPrompt.prompt();
+      const { outcome } = await installPrompt.userChoice;
+      if (outcome === 'accepted') {
+        setInstallPrompt(null);
+      }
+      return;
+    }
+    setShowInstallHelp(true);
+  };
 
   // Clear any pending import / clipboard timers if the app unmounts.
   useEffect(() => {
@@ -1132,14 +1176,7 @@ export default function App() {
             </div>
             <div className="flex items-center gap-2">
               <button
-                onClick={() => {
-                  const a = document.createElement('a');
-                  a.href = window.location.href;
-                  a.download = 'Paediatric-Growth-Charts.html';
-                  document.body.appendChild(a);
-                  a.click();
-                  document.body.removeChild(a);
-                }}
+                onClick={handleInstallApp}
                 tabIndex={-1}
                 title="Install App"
                 aria-label="Install App"
@@ -1189,6 +1226,22 @@ export default function App() {
             </div>
           </div>
         </div>
+
+        {showInstallHelp && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 print:hidden">
+            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xl w-full max-w-sm p-6 relative">
+              <button onClick={() => setShowInstallHelp(false)} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-bold text-lg">
+                ✕
+              </button>
+              <h3 className="text-lg font-bold mb-2 text-slate-900 dark:text-white">Install App</h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                {isInstalled
+                  ? 'This app is already installed and running as a standalone app.'
+                  : 'Use your browser’s Install or Add to Home Screen option (from the address bar or browser menu) to install this app for offline use.'}
+              </p>
+            </div>
+          </div>
+        )}
 
         {showInfo && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 print:hidden">
