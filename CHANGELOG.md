@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.7.5
+
+### Changed
+- Set `@page` margin to `0` when printing to drop the browser's default header and footer
+  (including the `file://` path at the bottom), and added `10mm` `body` print padding
+  (with matching top spacing on subsequent `.pdf-page` blocks and `print:min-h-0` on the
+  root container) to preserve outer page margins.
+- Version bumped to 1.7.5 in the app, service worker cache, and `package.json`.
+
 ## v1.7.4
 
 ### Changed

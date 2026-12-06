@@ -740,7 +740,7 @@ export default function App() {
   }, [rangeContext, activeTab, activeStandard, neededRange, maxAgeMonths]);
 
   return (
-    <div className="min-h-screen flex flex-col xl:flex-row w-full bg-[#f8fafc] dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-sans">
+    <div className="min-h-screen print:min-h-0 flex flex-col xl:flex-row w-full bg-[#f8fafc] dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-sans">
       {/* Sidebar Input Panel */}
       <aside className="w-full xl:w-[320px] bg-white dark:bg-slate-900 border-b xl:border-b-0 xl:border-r border-slate-200 dark:border-slate-800 flex flex-col shrink-0 print:hidden">
         <div className="p-6 pb-4 border-b border-transparent bg-white dark:bg-slate-900 sticky top-0 z-10 shrink-0 flex justify-between items-start">
@@ -748,7 +748,7 @@ export default function App() {
             <h1 className="text-xl font-bold tracking-tight text-slate-900 leading-tight dark:text-slate-100">
               Paediatric Growth Charts
             </h1>
-            <p className="text-xs text-slate-500 mt-1 dark:text-slate-300">CitrusSquid v1.7.4</p>
+            <p className="text-xs text-slate-500 mt-1 dark:text-slate-300">CitrusSquid v1.7.5</p>
           </div>
         </div>
 

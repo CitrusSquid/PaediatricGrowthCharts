@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pgc-cache-v1.7.4';
+const CACHE_NAME = 'pgc-cache-v1.7.5';
 const PRECACHE_URLS = [
   './',
   './index.html',

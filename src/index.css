@@ -35,13 +35,20 @@
    stops printing page backgrounds. The charts that print come from PrintCharts.tsx,
    never from the interactive one. */
 @page {
-  margin: 10mm;
+  margin: 0;
 }
 
 @media print {
   html,
   body {
     background: #ffffff !important;
+  }
+
+  /* Page margin is 0 to drop browser-added headers/footers (e.g. the file path at the
+     bottom), so body padding provides the outer page spacing instead. */
+  body {
+    margin: 0 !important;
+    padding: 10mm !important;
   }
 
   /* Screen padding would push a full-width chart past the edge of the page. */
@@ -65,6 +72,7 @@
   .pdf-page + .pdf-page {
     break-before: page;
     page-break-before: always;
+    padding-top: 10mm;
   }
 
   /* Two charts share a page. Each one (heading, chart and legend) stays in one piece, and
